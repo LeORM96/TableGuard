@@ -95,6 +95,12 @@ A privacy-minimized sample:
 
 The snippet abbreviates the counts object; actual reports enumerate every observed violation code. All locations are one-based logical CSV data-record positions (header excluded), actual header column positions or contract column/key positions. A quoted multiline field still belongs to one logical record. Duplicate keys include first occurrence. No values, column names, filenames, enum contents or raw exception messages are printed in normal validation diagnostics. Counts cover all scanned rows; the sample cap (default 20, 0–1000) limits examples only. Set `--max-samples 0` for counts-only reports. Metadata can still be sensitive and should not be shared automatically.
 
+### Run a pre-import gate
+
+See the [reusable Python quality-gate walkthrough](examples/quality-gate/README.md)
+for a complete clean/corrupted/incomplete export example that only continues
+on exit 0 and a complete passing report, with optional private local diagnostics.
+
 ### Repeat the controlled quality-gate experiment
 
 ```sh
