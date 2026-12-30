@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "allow_extra_columns": "no",
+  "columns": [
+    {"name": "record_id", "type": "string", "minimum": 1},
+    {"name": "quantity", "type": "integer", "min_length": 1}
+  ]
+}

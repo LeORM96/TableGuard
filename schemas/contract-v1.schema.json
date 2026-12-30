@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TableGuard CSV contract, version 1",
+  "description": "Editor-assisted structural validation. Use TableGuard to check cross-field rules and CSV data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "columns"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "items": {"$ref": "#/$defs/column"}
+    },
+    "allow_extra_columns": {
+      "type": "boolean",
+      "default": false,
+      "description": "Ignore additional nonblank, unique CSV headers."
+    },
+    "unique_keys": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "default": [],
+      "description": "Composite unique keys; all referenced columns must be required and nonnullable.",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1024,
+        "uniqueItems": true,
+        "items": {"$ref": "#/$defs/nonblank"}
+      }
+    }
+  },
+  "$defs": {
+    "nonblank": {
+      "type": "string",
+      "$comment": "Explicit whitespace ranges match Python str.strip() in Python and ECMAScript.",
+      "pattern": "[^\\u0009-\\u000D\\u001C-\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]"
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {"$ref": "#/$defs/nonblank"},
+        "type": {
+          "type": "string",
+          "enum": ["string", "integer", "number", "boolean", "date"]
+        },
+        "nullable": {"type": "boolean", "default": false},
+        "required_column": {"type": "boolean", "default": true},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {"$ref": "#/$defs/nonblank"}
+        },
+        "min_length": {"type": "integer", "minimum": 0, "maximum": 1048576},
+        "max_length": {"type": "integer", "minimum": 0, "maximum": 1048576}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["type"], "properties": {"type": {"enum": ["integer", "number"]}}},
+          "else": {"properties": {"min": false, "max": false}}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "string"}}},
+          "else": {"properties": {"min_length": false, "max_length": false}}
+        }
+      ]
+    }
+  }
+}

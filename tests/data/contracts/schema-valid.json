@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "allow_extra_columns": true,
+  "columns": [
+    {"name": "record_id", "type": "string", "min_length": 1, "max_length": 12},
+    {"name": "quantity", "type": "integer", "min": 1, "max": 100},
+    {"name": "amount", "type": "number", "min": -0.5, "max": 20},
+    {"name": "active", "type": "boolean", "nullable": true},
+    {"name": "recorded_on", "type": "date", "required_column": false},
+    {"name": "category", "type": "string", "enum": ["demo", "sample"]}
+  ],
+  "unique_keys": [["record_id", "quantity"]]
+}

@@ -66,6 +66,24 @@ Dates must be real Gregorian calendar dates in YYYY-MM-DD form. Numeric syntax u
 
 CSV must be UTF-8 (BOM allowed), with a header and standard double-quote escaping. Comma is default; `--delimiter ";"`, tab (literal tab), and pipe also work. Quoted multiline fields are supported. Blank records and width mismatches are reported rather than silently ignored.
 
+### Editor-assisted contract authoring
+
+Use the [Draft 2020-12 contract schema](schemas/contract-v1.schema.json) for completion and structural checks before running TableGuard. For example, in VS Code open the repository as a workspace and add this association to your local workspace settings (it applies to files ending in `.contract.json`):
+
+```json
+{
+  "json.schemas": [
+    {"fileMatch": ["*.contract.json"], "url": "./schemas/contract-v1.schema.json"}
+  ]
+}
+```
+
+Do not add a `$schema` property inside a contract: the Python engine rejects unknown contract properties. Use an editor-side association so the saved contract stays valid.
+
+The schema checks supported options and structural types (including which column types permit bounds/lengths). Nonblank strings use explicit whitespace ranges matching Python's `str.strip()`, including U+001C–U+001F and U+0085 as whitespace but not U+FEFF, rather than the regular expression engine's own whitespace definition. The schema cannot enforce duplicate column names, references to required nonnullable columns, duplicate composite keys in a different order, or ordering of minimum/maximum values. JSON Schema also treats numerically integral JSON numbers as integers, whereas the engine requires integer literals for version and string lengths; exact numeric limits, duplicate JSON properties, and file resource limits remain engine checks. Always run the actual CLI on the intended CSV even after the editor accepts the schema.
+
+To exercise the optional schema-validator tests, install `jsonschema` in a development environment and run `python -m unittest discover -s tests -v`. It is not a runtime dependency; the standard-library tests still check the schema option names, nonblank pattern and fictional engine fixtures without it. The optional ECMAScript pattern test runs when Node.js is available.
+
 ## Automation and report format
 
 ```sh
